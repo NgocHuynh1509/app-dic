@@ -1,10 +1,34 @@
-const { app, BrowserWindow, ipcMain } = require('electron')
+const { app, BrowserWindow, ipcMain, safeStorage } = require('electron')
 const path = require('path')
 const crypto = require('crypto')
 const { pathToFileURL } = require('url')
 const { startLicenseGate } = require('./license-gate.cjs') // khoá ONLINE (giữ nguyên, bị vô hiệu khi LICENSE_MODE = 'local')
 const { StrainSerial } = require('./strainSerial.cjs')
 const localLicense = require('./local-license.cjs') // khoá LOCAL (key 3 / 7 ngày, offline)
+const { createDicFeatureLicense } = require('./dic-feature-license.cjs')
+const { keyHash: dicKeyHash } = require('./dic-feature-key.json')
+const { initDatabase } = require('./database.cjs') // SQLite: project / mẫu / dữ liệu đo
+const { setupUpdater } = require('./updater.cjs')
+
+// Feature entitlement is separate from the application license and serial access.
+process.env.DIC_FEATURE_UNLOCKED = '0'
+let dicFeatureLicense = null
+function getDicFeatureLicense() {
+  if (!dicFeatureLicense) {
+    dicFeatureLicense = createDicFeatureLicense({
+      file: path.join(app.getPath('userData'), 'particle-dic.bin'),
+      keyHash: dicKeyHash,
+      storage: safeStorage,
+    })
+  }
+  return dicFeatureLicense
+}
+
+function refreshDicFeature() {
+  const status = getDicFeatureLicense().status()
+  process.env.DIC_FEATURE_UNLOCKED = status.unlocked ? '1' : '0'
+  return status
+}
 
 // Chọn cơ chế khoá:
 //   'local'  : key offline 3/7 ngày + chống tua đồng hồ (mặc định)
@@ -28,9 +52,24 @@ strain.on('status', pushStrain('status'))
 strain.on('hx', pushStrain('hx'))
 strain.on('data', pushStrain('data'))
 strain.on('log', pushStrain('log'))
+strain.on('reset', pushStrain('reset'))
 
 // Chỉ nhận lệnh từ cửa sổ chính
 const fromMain = (e) => mainWindow && e.sender === mainWindow.webContents
+
+ipcMain.handle('dicfeature:status', (e) => {
+  if (!fromMain(e) || !process.env.DIC_LOCAL_TOKEN) return { unlocked: false }
+  return refreshDicFeature()
+})
+
+ipcMain.handle('dicfeature:activate', (e, key) => {
+  if (!fromMain(e) || !process.env.DIC_LOCAL_TOKEN) {
+    return { ok: false, error: 'Cần kích hoạt ứng dụng trước khi mở khóa Particle DIC.' }
+  }
+  const result = getDicFeatureLicense().activate(key)
+  refreshDicFeature()
+  return result
+})
 
 ipcMain.handle('strain:connect', (e) => {
   if (!fromMain(e)) return false
@@ -42,6 +81,7 @@ ipcMain.handle('strain:disconnect', async (e) => {
   await strain.stop()
 })
 ipcMain.handle('strain:send', (e, cmd) => (fromMain(e) ? strain.send(cmd) : false))
+ipcMain.handle('strain:channels', (e, channels) => (fromMain(e) ? strain.setEnabledChannels(channels) : false))
 
 // Chạy server Node (Express + WebSocket, cổng 8000) ngay trong tiến trình Electron.
 // Chỉ khởi động SAU KHI license hợp lệ. Tắt app thì server tắt theo;
@@ -95,7 +135,8 @@ function createWindow() {
 // Giao diện (cửa sổ chính) xin token để gọi server DIC; cửa sổ khác nhận chuỗi rỗng
 ipcMain.on('dic:get-token', (e) => {
   e.returnValue =
-    mainWindow && e.sender === mainWindow.webContents ? process.env.DIC_LOCAL_TOKEN || '' : ''
+    mainWindow && e.sender === mainWindow.webContents && process.env.DIC_FEATURE_UNLOCKED === '1'
+      ? process.env.DIC_LOCAL_TOKEN || '' : ''
 })
 
 // ===================== KHOÁ ONLINE (cũ - giữ nguyên) =====================
@@ -176,11 +217,15 @@ if (!gotLock) {
   })
 
   app.whenReady().then(() => {
+    refreshDicFeature()
+    // DB chỉ cho cửa sổ chính truy cập và chỉ khi license đang active (token còn hiệu lực)
+    initDatabase({ allow: (e) => !!fromMain(e) && !!process.env.DIC_LOCAL_TOKEN })
     if (LICENSE_MODE === 'online') {
       startLicenseGate({ createMainWindow, closeMainWindows })
     } else {
       startLocalLicense()
     }
+    setupUpdater({ getWindow: () => mainWindow, isFromMain: fromMain }) 
   })
 
   app.on('before-quit', () => {

@@ -1,7 +1,7 @@
 {
   "name": "my-react-app",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.0.1",
   "type": "module",
   "main": "electron/main.cjs",
   "description": "My React desktop app",
@@ -13,14 +13,19 @@
     "preview": "vite preview",
     "electron:dev": "concurrently \"vite\" \"wait-on http://localhost:5173 && cross-env LICENSE_SERVER=https://license-server-production-f8a1.up.railway.app ELECTRON_DEV=1 electron .\"",
     "electron:build": "npm run build && electron-builder --win",
+    "electron:release": "npm run build && electron-builder --win --publish always",
     "dic:server": "cross-env DIC_AUTH_DISABLED=1 node server/index.js",
     "dic:dev": "concurrently -k -n server,client \"cross-env DIC_AUTH_DISABLED=1 node server/index.js\" \"vite\"",
-    "dic:selftest": "node scripts/selftest-dic.mjs"
+    "dic:selftest": "node scripts/selftest-dic.mjs",
+    "dic:license:test": "node scripts/particle-dic-license.test.cjs",
+    "strain:test": "node --experimental-strip-types scripts/strain-multichannel.test.mjs && node scripts/strain-connection.test.cjs && node --experimental-strip-types scripts/strain-length.test.mjs"
   },
   "dependencies": {
     "@techstark/opencv-js": "^4.11.0-release.1",
+    "better-sqlite3": "^13.0.3",
     "cors": "^2.8.5",
     "delaunator": "^5.0.1",
+    "electron-updater": "^6.6.2",
     "express": "^4.19.2",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
@@ -29,6 +34,8 @@
     "ws": "^8.18.0"
   },
   "devDependencies": {
+    "@electron/rebuild": "^4.2.1",
+    "@types/better-sqlite3": "^9.6.0",
     "@types/node": "^24.13.3",
     "@types/react": "^19.2.18",
     "@types/react-dom": "^19.2.7",
@@ -45,6 +52,7 @@
   "build": {
     "appId": "com.ngochuynh.myreactapp",
     "productName": "MyReactApp",
+    "npmRebuild": false,
     "asar": true,
     "files": [
       "dist/**/*",
@@ -63,12 +71,20 @@
     },
     "win": {
       "target": "nsis",
-      "icon": "build/icon.ico"
+      "icon": "build/icon.ico",
+      "artifactName": "MyReactApp-Setup-${version}.${ext}"
     },
     "nsis": {
       "oneClick": false,
       "allowToChangeInstallationDirectory": true
     },
-    "asarUnpack": ["node_modules/@serialport/**", "node_modules/serialport/**"]
+    "publish": [
+      { "provider": "github", "owner": "thtra-TT", "repo": "app-dic-releases" }
+    ],
+    "asarUnpack": [
+      "node_modules/@serialport/**",
+      "node_modules/serialport/**",
+      "**/node_modules/better-sqlite3/**"
+    ]
   }
 }

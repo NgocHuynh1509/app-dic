@@ -7,10 +7,13 @@ import OutputEditor from "./components/OutputEditor/OutputEditor";
 import ResultEditor from "./components/ResultEditor/Resulteditor";
 import TestRecallWorkspace from "./components/TestRecallWorkspace/TestRecallWorkspace";
 import ParticleDIC from "./components/ParticleDIC/ParticleDIC.jsx";
+import ParticleDICGate from "./components/ParticleDIC/ParticleDICGate";
 import MachineControlDock from "./components/MachineControlDock/MachineControlDock";
 import StatusBar from "./components/StatusBar/StatusBar";
 import type { LiveData, TabId } from "./types";
 import "./App.css";
+import UpdateNotice from "./components/UpdateNotice/UpdateNotice";
+
 
 export default function App() {
   const [activeTab, setActiveTab] = useState<TabId>("test-recall");
@@ -87,7 +90,7 @@ export default function App() {
             ) : activeTab === "method-editor" ? (
               <MethodEditor />
             ) : activeTab === "output-editor" ? (
-              <OutputEditor selectedOutputName={currentOutput} />
+              <OutputEditor />
             ) : activeTab === "result-editor" ? (
               <ResultEditor selectedResultName={currentResult} />
             ) : activeTab === "particle-dic" ? null : (
@@ -99,13 +102,16 @@ export default function App() {
                 className="app__dic"
                 style={{ display: activeTab === "particle-dic" ? "block" : "none" }}
               >
-                <ParticleDIC />
+                <ParticleDICGate>
+                  <ParticleDIC />
+                </ParticleDICGate>
               </div>
             )}
           </main>
         </div>
       </div>
 
+      <UpdateNotice />
       <StatusBar
         currentMethod={currentMethod}
         currentOutput={currentOutput}
