@@ -2,8 +2,15 @@ const { app, BrowserWindow, ipcMain } = require('electron')
 const path = require('path')
 const crypto = require('crypto')
 const { pathToFileURL } = require('url')
-const { startLicenseGate } = require('./license-gate.cjs')
+const { startLicenseGate } = require('./license-gate.cjs') // khoá ONLINE (giữ nguyên, bị vô hiệu khi LICENSE_MODE = 'local')
 const { StrainSerial } = require('./strainSerial.cjs')
+const localLicense = require('./local-license.cjs') // khoá LOCAL (key 3 / 7 ngày, offline)
+
+// Chọn cơ chế khoá:
+//   'local'  : key offline 3/7 ngày + chống tua đồng hồ (mặc định)
+//   'online' : đăng nhập + license server như cũ (license-gate.cjs)
+// Muốn quay lại online: đổi 'local' thành 'online' ở dòng dưới (hoặc đặt biến môi trường LICENSE_MODE=online).
+const LICENSE_MODE = process.env.LICENSE_MODE || 'local'
 
 let mainWindow = null
 let serverStarted = false
@@ -91,6 +98,7 @@ ipcMain.on('dic:get-token', (e) => {
     mainWindow && e.sender === mainWindow.webContents ? process.env.DIC_LOCAL_TOKEN || '' : ''
 })
 
+// ===================== KHOÁ ONLINE (cũ - giữ nguyên) =====================
 // Được license gate gọi khi đăng nhập / kiểm tra license thành công
 async function createMainWindow() {
   if (app.isPackaged) delete process.env.DIC_AUTH_DISABLED // bản build không cho tắt xác thực
@@ -109,6 +117,50 @@ function closeMainWindows() {
   }
 }
 
+// ===================== KHOÁ LOCAL (mới) =====================
+// Active  -> cấp token + chạy server DIC. Không active -> thu hồi token, dừng strain.
+// Cửa sổ vẫn mở để màn hình nhập key (LocalLicenseGate) hiển thị.
+async function applyLocalLicense(st) {
+  if (st.state === 'active') {
+    if (!process.env.DIC_LOCAL_TOKEN) {
+      if (app.isPackaged) delete process.env.DIC_AUTH_DISABLED // bản build không cho tắt xác thực
+      process.env.DIC_LOCAL_TOKEN = crypto.randomBytes(32).toString('hex')
+    }
+    await startServer()
+  } else {
+    process.env.DIC_LOCAL_TOKEN = ''
+    strain.stop()
+  }
+  return st
+}
+
+ipcMain.handle('locallicense:status', async (e) => {
+  if (!fromMain(e)) return { state: 'none' }
+  // Chế độ online: gate local tự cho qua (việc kiểm tra do license-gate.cjs lo)
+  if (LICENSE_MODE !== 'local') return { state: 'active', type: 'online' }
+  return applyLocalLicense(localLicense.getStatus())
+})
+
+ipcMain.handle('locallicense:activate', async (e, key) => {
+  if (!fromMain(e)) return { ok: false, error: 'Yêu cầu không hợp lệ.' }
+  if (LICENSE_MODE !== 'local') return { ok: false, error: 'Đang dùng chế độ license online.' }
+  const r = localLicense.activate(key)
+  if (r.ok) await applyLocalLicense(r.status) // cấp token trước khi giao diện mở khoá
+  return r
+})
+
+async function startLocalLicense() {
+  await applyLocalLicense(localLicense.getStatus())
+  createWindow()
+  // Mỗi phút cập nhật lastUsed; nếu hết hạn / bị tua đồng hồ -> thu hồi token + báo giao diện
+  localLicense.startHeartbeat(async (st) => {
+    await applyLocalLicense(st)
+    if (mainWindow && !mainWindow.isDestroyed()) {
+      mainWindow.webContents.send('locallicense:changed', st)
+    }
+  })
+}
+
 // Chỉ cho mở một cửa sổ (mở lần 2 sẽ đưa cửa sổ cũ lên trước)
 const gotLock = app.requestSingleInstanceLock()
 
@@ -124,7 +176,11 @@ if (!gotLock) {
   })
 
   app.whenReady().then(() => {
-    startLicenseGate({ createMainWindow, closeMainWindows })
+    if (LICENSE_MODE === 'online') {
+      startLicenseGate({ createMainWindow, closeMainWindows })
+    } else {
+      startLocalLicense()
+    }
   })
 
   app.on('before-quit', () => {

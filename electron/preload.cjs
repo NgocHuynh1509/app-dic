@@ -16,3 +16,14 @@ contextBridge.exposeInMainWorld('strainAPI', {
     return () => ipcRenderer.removeListener('strain:event', h);
   },
 });
+
+// Khoá license LOCAL (key 3 / 7 ngày) - dùng bởi LocalLicenseGate
+contextBridge.exposeInMainWorld('localLicense', {
+  status: () => ipcRenderer.invoke('locallicense:status'),
+  activate: (key) => ipcRenderer.invoke('locallicense:activate', key),
+  onChange: (cb) => {
+    const h = (_e, st) => cb(st);
+    ipcRenderer.on('locallicense:changed', h);
+    return () => ipcRenderer.removeListener('locallicense:changed', h);
+  },
+});
