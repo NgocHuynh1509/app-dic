@@ -13,27 +13,27 @@ interface BendRow {
   get: (p: PortDims, setup: SpecimenSetup, bend: RunBending | undefined) => number | string | null;
 }
 
-// Thứ tự dòng giống màn hình "Kết quả (Results)" của máy
+// Row order matches the machine's "Results" screen
 const BEND_ROWS: BendRow[] = [
-  { label: "Hình dạng tiết diện/mẫu (Shape)", unit: "", get: () => "Tiết diện tấm mỏng - FLAT" },
-  { label: "Bề rộng tiết diện (width of section)", unit: "mm", d: 2, get: (p) => p.b },
-  { label: "Chiều dày tiết diện (Thickness of section)", unit: "mm", d: 2, get: (p) => p.t },
-  { label: "Diện tích tiết diện (Cross section area)", unit: "mm²", d: 1, get: (p) => p.t * p.b },
-  { label: "Tổng chiều dài mẫu (sample length)", unit: "mm", d: 2, get: (_p, st) => st.sampleLength },
-  { label: "Khoảng cách 2 gối tựa (support span)", unit: "mm", d: 2, get: (_p, st) => st.supportSpan },
-  { label: "Vị trí đặt lực từ gối tựa trái (loading point from left support)", unit: "mm", d: 2, get: (_p, st) => st.loadPointPos },
-  { label: "Đường kính gối tựa (Bearing dia.)", unit: "mm", d: 2, get: (_p, st) => st.bearingDia },
-  { label: "Đường kính đầu đặt lực (Point load dia.)", unit: "mm", d: 2, get: (_p, st) => st.loadDia },
-  { label: "Trọng lượng mẫu (Weight of sample)", unit: "gr", d: 1, get: (_p, st) => st.weightG },
-  { label: "Lực uốn lớn nhất (maximum bending force)", unit: "N", d: 1, get: (_p, _s, b) => b?.max_force_n ?? null },
-  { label: "Biến dạng tại Maxload (Deformation at maxload)", unit: "mm", d: 2, get: (_p, _s, b) => b?.deform_at_max_mm ?? null },
-  { label: "Cường độ chịu kéo khi uốn (flexural strength)", unit: "MPa", d: 1, get: (_p, _s, b) => b?.flexural_strength_mpa ?? null },
-  { label: "Mô đun đàn hồi uốn tĩnh tiếp tuyến (Tangent Elas. Modulus in bending)", unit: "MPa", d: 1, get: (_p, _s, b) => b?.tangent_modulus_mpa ?? null },
-  { label: "Mô đun đàn hồi uốn tĩnh chord (Chord Elas. Modulus in bending)", unit: "MPa", d: 1, get: (_p, _s, b) => b?.chord_modulus_mpa ?? null },
-  { label: "Lực phá hoại/kéo đứt (Break force Py)", unit: "N", d: 1, get: (_p, _s, b) => b?.break_force_n ?? null },
-  { label: "Độ dãn dài khi đứt (Deformation at breakdown)", unit: "mm", d: 2, get: (_p, _s, b) => b?.deform_at_break_mm ?? null },
-  { label: "Ứng suất kéo khi uốn tại lực phá hoại (flexural stress at break)", unit: "MPa", d: 1, get: (_p, _s, b) => b?.flexural_stress_break_mpa ?? null },
-  { label: "Biến dạng uốn tại lực phá hoại (Strain at break load)", unit: "%", d: 3, get: (_p, _s, b) => b?.strain_at_break_pct ?? null },
+  { label: "Section / specimen shape", unit: "", get: () => "Thin plate section - FLAT" },
+  { label: "Section width", unit: "mm", d: 2, get: (p) => p.b },
+  { label: "Section thickness", unit: "mm", d: 2, get: (p) => p.t },
+  { label: "Cross section area", unit: "mm²", d: 1, get: (p) => p.t * p.b },
+  { label: "Sample length", unit: "mm", d: 2, get: (_p, st) => st.sampleLength },
+  { label: "Support span", unit: "mm", d: 2, get: (_p, st) => st.supportSpan },
+  { label: "Loading point from left support", unit: "mm", d: 2, get: (_p, st) => st.loadPointPos },
+  { label: "Bearing dia.", unit: "mm", d: 2, get: (_p, st) => st.bearingDia },
+  { label: "Point load dia.", unit: "mm", d: 2, get: (_p, st) => st.loadDia },
+  { label: "Weight of sample", unit: "gr", d: 1, get: (_p, st) => st.weightG },
+  { label: "Maximum bending force", unit: "N", d: 1, get: (_p, _s, b) => b?.max_force_n ?? null },
+  { label: "Deformation at maxload", unit: "mm", d: 2, get: (_p, _s, b) => b?.deform_at_max_mm ?? null },
+  { label: "Flexural strength", unit: "MPa", d: 1, get: (_p, _s, b) => b?.flexural_strength_mpa ?? null },
+  { label: "Tangent elastic modulus in bending", unit: "MPa", d: 1, get: (_p, _s, b) => b?.tangent_modulus_mpa ?? null },
+  { label: "Chord elastic modulus in bending", unit: "MPa", d: 1, get: (_p, _s, b) => b?.chord_modulus_mpa ?? null },
+  { label: "Break force Py", unit: "N", d: 1, get: (_p, _s, b) => b?.break_force_n ?? null },
+  { label: "Deformation at breakdown", unit: "mm", d: 2, get: (_p, _s, b) => b?.deform_at_break_mm ?? null },
+  { label: "Flexural stress at break", unit: "MPa", d: 1, get: (_p, _s, b) => b?.flexural_stress_break_mpa ?? null },
+  { label: "Strain at break load", unit: "%", d: 3, get: (_p, _s, b) => b?.strain_at_break_pct ?? null },
 ];
 
 export default function ResultsPanel({ saved }: { saved: SavedRuns }) {
@@ -51,8 +51,8 @@ export default function ResultsPanel({ saved }: { saved: SavedRuns }) {
   return (
     <div style={{ ...s.colPane, width: "100%" }}>
       <div style={s.tabsRow}>
-        <button style={s.tab(tab === "tensile")} onClick={() => setTab("tensile")}>Phiếu kéo (Tensile)</button>
-        <button style={s.tab(tab === "bending")} onClick={() => setTab("bending")}>Uốn 3 điểm (Bending)</button>
+        <button style={s.tab(tab === "tensile")} onClick={() => setTab("tensile")}>Tensile sheet</button>
+        <button style={s.tab(tab === "bending")} onClick={() => setTab("bending")}>3-point bending</button>
       </div>
 
       {tab === "tensile" && (
@@ -84,7 +84,7 @@ export default function ResultsPanel({ saved }: { saved: SavedRuns }) {
             </tbody>
           </table>
 
-          <div style={s.panelHeader}>Thông số mẫu</div>
+          <div style={s.panelHeader}>Specimen parameters</div>
           <table style={s.table}>
             <thead>
               <tr>
@@ -119,14 +119,14 @@ export default function ResultsPanel({ saved }: { saved: SavedRuns }) {
 
       {tab === "bending" && (
         <>
-          <div style={s.panelHeader}>Kết quả (Results) — thử uốn 3 điểm</div>
+          <div style={s.panelHeader}>Results — 3-point bending test</div>
           <div style={{ overflow: "auto" }}>
             <table style={{ ...s.table, minWidth: 720 }}>
               <thead>
                 <tr>
-                  <th style={s.th}>Thông số</th>
+                  <th style={s.th}>Parameter</th>
                   {ports.map((p) => (
-                    <th key={p.port} style={s.th}>Giá trị (Value) · NO.{p.port}</th>
+                    <th key={p.port} style={s.th}>Value · NO.{p.port}</th>
                   ))}
                 </tr>
               </thead>
@@ -148,8 +148,9 @@ export default function ResultsPanel({ saved }: { saved: SavedRuns }) {
             </table>
           </div>
           <div style={{ padding: "6px 8px", fontSize: 11, color: "#8a919a" }}>
-            "—" nghĩa là chưa có giá trị: chưa nhập thông số (ví dụ khoảng cách 2 gối tựa), hoặc chưa đủ dữ liệu
-            để tính. Lực hiện là lực giả lập tăng đều; độ võng lấy từ ΔL của cảm biến độ dài.
+            "—" means no value yet: a parameter has not been entered (e.g. the support span), or there is not
+            enough data to compute it. The force is currently a simulated, steadily increasing force; the
+            deflection comes from the ΔL of the length sensor.
           </div>
         </>
       )}

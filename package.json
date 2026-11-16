@@ -1,7 +1,7 @@
 {
   "name": "my-react-app",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.0.1",
   "type": "module",
   "main": "electron/main.cjs",
   "description": "My React desktop app",
@@ -13,6 +13,7 @@
     "preview": "vite preview",
     "electron:dev": "concurrently \"vite\" \"wait-on http://localhost:5173 && cross-env LICENSE_SERVER=https://license-server-production-f8a1.up.railway.app ELECTRON_DEV=1 electron .\"",
     "electron:build": "npm run build && electron-builder --win",
+    "electron:release": "npm run build && electron-builder --win --publish always",
     "dic:server": "cross-env DIC_AUTH_DISABLED=1 node server/index.js",
     "dic:dev": "concurrently -k -n server,client \"cross-env DIC_AUTH_DISABLED=1 node server/index.js\" \"vite\"",
     "dic:selftest": "node scripts/selftest-dic.mjs",
@@ -24,6 +25,7 @@
     "better-sqlite3": "^13.0.3",
     "cors": "^2.8.5",
     "delaunator": "^5.0.1",
+    "electron-updater": "^6.6.2",
     "express": "^4.19.2",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
@@ -42,7 +44,6 @@
     "cross-env": "^10.1.0",
     "electron": "^44.5.1",
     "electron-builder": "^26.15.3",
-    "electron-rebuild": "^3.2.9",
     "oxlint": "^1.81.0",
     "typescript": "~6.0.2",
     "vite": "^8.3.0",
@@ -51,6 +52,7 @@
   "build": {
     "appId": "com.ngochuynh.myreactapp",
     "productName": "MyReactApp",
+    "npmRebuild": false,
     "asar": true,
     "files": [
       "dist/**/*",
@@ -69,12 +71,16 @@
     },
     "win": {
       "target": "nsis",
-      "icon": "build/icon.ico"
+      "icon": "build/icon.ico",
+      "artifactName": "MyReactApp-Setup-${version}.${ext}"
     },
     "nsis": {
       "oneClick": false,
       "allowToChangeInstallationDirectory": true
     },
+    "publish": [
+      { "provider": "github", "owner": "thtra-TT", "repo": "app-dic-releases" }
+    ],
     "asarUnpack": [
       "node_modules/@serialport/**",
       "node_modules/serialport/**",

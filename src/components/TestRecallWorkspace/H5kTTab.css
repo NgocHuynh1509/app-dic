@@ -206,6 +206,46 @@ body,
   overflow-y: auto;
 }
 
+/* Dark scrollbars for the sidebar panels */
+.h5kt-live-data,
+.h5kt-sigma-eps-body {
+  scrollbar-width: thin;                    /* Firefox */
+  scrollbar-color: #4a503f #181a16;
+}
+
+.h5kt-live-data::-webkit-scrollbar,
+.h5kt-sigma-eps-body::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.h5kt-live-data::-webkit-scrollbar-track,
+.h5kt-sigma-eps-body::-webkit-scrollbar-track {
+  background: #181a16;
+}
+
+.h5kt-live-data::-webkit-scrollbar-thumb,
+.h5kt-sigma-eps-body::-webkit-scrollbar-thumb {
+  background: #4a503f;
+  border-radius: 4px;
+}
+
+.h5kt-live-data::-webkit-scrollbar-thumb:hover,
+.h5kt-sigma-eps-body::-webkit-scrollbar-thumb:hover {
+  background: #5c6350;
+}
+
+/* remove the ▲ ▼ arrow buttons */
+.h5kt-live-data::-webkit-scrollbar-button,
+.h5kt-sigma-eps-body::-webkit-scrollbar-button {
+  display: none;
+}
+
+.h5kt-live-data::-webkit-scrollbar-corner,
+.h5kt-sigma-eps-body::-webkit-scrollbar-corner {
+  background: #181a16;
+}
+
 .h5kt-live-row {
   display: flex;
   align-items: center;

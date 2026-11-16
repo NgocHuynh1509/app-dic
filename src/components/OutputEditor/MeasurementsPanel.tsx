@@ -10,7 +10,7 @@ const PAGE = 100;
 export default function MeasurementsPanel({ saved }: { saved: SavedRuns }) {
   const api = dbApi();
   const { runId } = saved;
-  const [port, setPort] = useState(0); // 0 = tất cả cổng
+  const [port, setPort] = useState(0); // 0 = all ports
   const [offset, setOffset] = useState(0);
   const [rows, setRows] = useState<MeasurementRow[]>([]);
   const [total, setTotal] = useState(0);
@@ -22,7 +22,7 @@ export default function MeasurementsPanel({ saved }: { saved: SavedRuns }) {
     let cancelled = false;
     api.listMeasurements(runId, port || null, offset, PAGE)
       .then((r) => { if (!cancelled) { setRows(r.rows); setTotal(r.total); } })
-      .catch(() => { /* bỏ qua, hiển thị bảng trống */ });
+      .catch(() => { /* ignore, show an empty table */ });
     return () => { cancelled = true; };
   }, [api, runId, port, offset]);
 
@@ -34,18 +34,18 @@ export default function MeasurementsPanel({ saved }: { saved: SavedRuns }) {
 
   return (
     <div style={{ ...s.colPane, width: "100%" }}>
-      <div style={s.panelHeader}>Dữ liệu đo đã lưu</div>
+      <div style={s.panelHeader}>Saved measurements</div>
       <div style={{ ...s.toolbar, alignItems: "center" }}>
-        <span>Cổng:</span>
+        <span>Port:</span>
         <select style={{ ...s.fieldInput, width: 110, flex: "none" }} value={port} onChange={(e) => setPort(Number(e.target.value))}>
-          <option value={0}>Tất cả</option>
+          <option value={0}>All</option>
           <option value={1}>HX1 (NO.1)</option>
           <option value={2}>HX2 (NO.2)</option>
           <option value={3}>HX3 (NO.3)</option>
         </select>
-        <button style={s.toolbarBtn} disabled={offset === 0} onClick={() => setOffset(Math.max(0, offset - PAGE))}>◀ Trước</button>
-        <button style={s.toolbarBtn} disabled={offset + PAGE >= total} onClick={() => setOffset(offset + PAGE)}>Sau ▶</button>
-        <span>{from}–{to} / {total} dòng</span>
+        <button style={s.toolbarBtn} disabled={offset === 0} onClick={() => setOffset(Math.max(0, offset - PAGE))}>◀ Prev</button>
+        <button style={s.toolbarBtn} disabled={offset + PAGE >= total} onClick={() => setOffset(offset + PAGE)}>Next ▶</button>
+        <span>{from}–{to} / {total} rows</span>
       </div>
 
       <div style={{ overflow: "auto" }}>
@@ -53,7 +53,7 @@ export default function MeasurementsPanel({ saved }: { saved: SavedRuns }) {
           <thead>
             <tr>
               <th style={s.th}>t (s)</th>
-              <th style={s.th}>Cổng</th>
+              <th style={s.th}>Port</th>
               <th style={s.th}>Raw</th>
               <th style={s.th}>Δ</th>
               <th style={s.th}>Filtered</th>
@@ -66,7 +66,7 @@ export default function MeasurementsPanel({ saved }: { saved: SavedRuns }) {
           </thead>
           <tbody>
             {rows.length === 0 && (
-              <tr><td style={s.td} colSpan={10}>Không có dòng dữ liệu.</td></tr>
+              <tr><td style={s.td} colSpan={10}>No data rows.</td></tr>
             )}
             {rows.map((r, i) => (
               <tr key={offset + i}>

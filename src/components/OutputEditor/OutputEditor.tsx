@@ -22,11 +22,11 @@ interface SubNavItem {
 }
 
 const SUB_NAV: SubNavItem[] = [
-  { id: "overview", label: "Tổng\nquan", icon: overviewIcon },
-  { id: "results", label: "Kết\nquả", icon: resultsIcon },
-  { id: "graphing", label: "Biểu\nđồ", icon: graphingIcon },
-  { id: "data", label: "Dữ liệu\nđo", icon: dataIcon },
-  { id: "export", label: "Xuất\nPDF", icon: exportIcon },
+  { id: "overview", label: "Overview", icon: overviewIcon },
+  { id: "results", label: "Results", icon: resultsIcon },
+  { id: "graphing", label: "Graphs", icon: graphingIcon },
+  { id: "data", label: "Measured\nData", icon: dataIcon },
+  { id: "export", label: "Export\nPDF", icon: exportIcon },
 ];
 
 const ribbonStyle: CSSProperties = {
@@ -90,17 +90,17 @@ export default function OutputEditor() {
         <div style={{ flex: 1 }} />
 
         <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-          <button style={actionBtnStyle()} onClick={() => void saved.reload()}>⟳ Làm mới</button>
+          <button style={actionBtnStyle()} onClick={() => void saved.reload()}>⟳ Refresh</button>
           <button style={actionBtnStyle("gold", noRun)} disabled={noRun} onClick={() => void saved.exportPdf()}>
-            📄 Xuất PDF
+            📄 Export PDF
           </button>
           <button style={actionBtnStyle("danger", noRun)} disabled={noRun} onClick={() => void saved.remove()}>
-            Xóa lần đo
+            Delete run
           </button>
         </div>
       </div>
 
-      {/* Thanh chọn lần đo */}
+      {/* Run selector bar */}
       <div
         style={{
           background: colors.selectedBarBg,
@@ -114,14 +114,14 @@ export default function OutputEditor() {
           gap: 8,
         }}
       >
-        <span style={{ color: "#cfd6dc" }}>Lần đo đang chọn:</span>
+        <span style={{ color: "#cfd6dc" }}>Selected run:</span>
         <select
           style={{ ...s.fieldInput, width: 460, flex: "none" }}
           value={saved.runId ?? ""}
           onChange={(e) => saved.setRunId(e.target.value ? Number(e.target.value) : null)}
           disabled={saved.runs.length === 0}
         >
-          {saved.runs.length === 0 && <option value="">(chưa có lần đo nào)</option>}
+          {saved.runs.length === 0 && <option value="">(no runs yet)</option>}
           {saved.runs.map((r) => (
             <option key={r.runId} value={r.runId}>
               {`#${r.runId} · ${r.projectName} · ${r.specimenName} · ${formatTime(r.startedAt)}`}
@@ -131,10 +131,10 @@ export default function OutputEditor() {
         {saved.message && <span style={{ color: "#8bc34a" }}>{saved.message}</span>}
       </div>
 
-      {/* Nội dung */}
+      {/* Content */}
       <div style={s.body}>
         {!saved.available ? (
-          <div style={{ padding: 40, textAlign: "center", color: "#8a919a" }}>Chỉ hỗ trợ bản Electron.</div>
+          <div style={{ padding: 40, textAlign: "center", color: "#8a919a" }}>Electron version only.</div>
         ) : (
           <>
             {subTab === "overview" && <OutputOverviewPanel saved={saved} onView={() => setSubTab("results")} />}

@@ -1,0 +1,11 @@
+.update-notice {
+  display: flex; align-items: center; justify-content: center; gap: 12px;
+  padding: 6px 12px; font-size: 13px;
+  background: #e8f0fe; color: #032761; border-top: 1px solid #c5d5f5;
+}
+.update-notice--ready { background: #e6f4ea; color: #14532d; }
+.update-notice--error { background: #fdecea; color: #7f1d1d; }
+.update-notice button {
+  padding: 3px 10px; border: 1px solid currentColor; border-radius: 4px;
+  background: transparent; color: inherit; cursor: pointer;
+}

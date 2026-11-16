@@ -49,3 +49,16 @@ contextBridge.exposeInMainWorld('localLicense', {
     return () => ipcRenderer.removeListener('locallicense:changed', h);
   },
 });
+
+// Cập nhật phần mềm
+contextBridge.exposeInMainWorld('updater', {
+  get: () => ipcRenderer.invoke('updater:get'),
+  check: () => ipcRenderer.invoke('updater:check'),
+  download: () => ipcRenderer.invoke('updater:download'),
+  install: () => ipcRenderer.invoke('updater:install'),
+  onStatus: (cb) => {
+    const h = (_e, s) => cb(s);
+    ipcRenderer.on('updater:status', h);
+    return () => ipcRenderer.removeListener('updater:status', h);
+  },
+});

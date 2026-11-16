@@ -8,6 +8,7 @@ const localLicense = require('./local-license.cjs') // khoá LOCAL (key 3 / 7 ng
 const { createDicFeatureLicense } = require('./dic-feature-license.cjs')
 const { keyHash: dicKeyHash } = require('./dic-feature-key.json')
 const { initDatabase } = require('./database.cjs') // SQLite: project / mẫu / dữ liệu đo
+const { setupUpdater } = require('./updater.cjs')
 
 // Feature entitlement is separate from the application license and serial access.
 process.env.DIC_FEATURE_UNLOCKED = '0'
@@ -224,6 +225,7 @@ if (!gotLock) {
     } else {
       startLocalLicense()
     }
+    setupUpdater({ getWindow: () => mainWindow, isFromMain: fromMain }) 
   })
 
   app.on('before-quit', () => {

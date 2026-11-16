@@ -12,6 +12,8 @@ import MachineControlDock from "./components/MachineControlDock/MachineControlDo
 import StatusBar from "./components/StatusBar/StatusBar";
 import type { LiveData, TabId } from "./types";
 import "./App.css";
+import UpdateNotice from "./components/UpdateNotice/UpdateNotice";
+
 
 export default function App() {
   const [activeTab, setActiveTab] = useState<TabId>("test-recall");
@@ -88,7 +90,7 @@ export default function App() {
             ) : activeTab === "method-editor" ? (
               <MethodEditor />
             ) : activeTab === "output-editor" ? (
-              <OutputEditor selectedOutputName={currentOutput} />
+              <OutputEditor />
             ) : activeTab === "result-editor" ? (
               <ResultEditor selectedResultName={currentResult} />
             ) : activeTab === "particle-dic" ? null : (
@@ -109,6 +111,7 @@ export default function App() {
         </div>
       </div>
 
+      <UpdateNotice />
       <StatusBar
         currentMethod={currentMethod}
         currentOutput={currentOutput}

@@ -255,9 +255,9 @@ function buildPdfHtml(runId) {
     <div class="meta"><b>Project:</b> ${esc(project?.name)} · <b>Mẫu:</b> ${esc(sp.name)} · <b>Thời gian đo:</b> ${esc(run.started_at)}</div>
 
     <table style="margin-top:10px"><thead><tr>
-      <th>ID</th><th>Lu<br>mm</th><th>ReL<br>MPa</th><th>Fm<br>kN</th><th>Rm<br>MPa</th>
+      <th>ID</th><th>b0<br>mm</th><th>ReL<br>MPa</th><th>Fm<br>kN</th><th>Rm<br>MPa</th>
     </tr></thead><tbody>
-    ${rowsPorts.map((p) => { const r = byPort[p.port]; return `<tr><td>NO.${p.port}</td><td>${dash(p.lu, 2)}</td><td>${dash(r?.rel_mpa, 0)}</td><td>${dash(r?.fm_kn, 2)}</td><td>${dash(r?.rm_mpa, 0)}</td></tr>` }).join('')}
+    ${rowsPorts.map((p) => { const r = byPort[p.port]; return `<tr><td>NO.${p.port}</td><td>${dash(p.b, 2)}</td><td>${dash(r?.rel_mpa, 0)}</td><td>${dash(r?.fm_kn, 2)}</td><td>${dash(r?.rm_mpa, 0)}</td></tr>` }).join('')}
     </tbody></table>
 
     <table><thead><tr>

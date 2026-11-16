@@ -30,7 +30,8 @@ export default function H5kTTab(_props: Props) {
   const [factorTexts, setFactorTexts] = useState(["0", "0", "0"]);
   const [showRaw, setShowRaw] = useState(false);
   const [enabledChannels, setEnabledChannels] = useState([false, false, false]);
-  const [inversions, setInversions] = useState([true, true, true]);
+  // HX3 đo biến dạng co: mặc định KHÔNG đảo dấu để đồ thị đi lên mà không cần bật "Đảo trục Y".
+  const [inversions, setInversions] = useState([true, true, false]);
   const [flipY, setFlipY] = useState(false); // lật chiều trục Y của đồ thị
   const [lengthCalibrations, setLengthCalibrations] = useState(loadLengthCalibrations);
   const [lengthStorageError, setLengthStorageError] = useState('');
