@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import type { CSSProperties } from "react";
 import type { LiveData, GraphPoint, Specimen } from "../../types";
-import StrainChart from "../StrainChart/StrainChart";
+import StressStrainChart from "../StrainChart/StressStrainChart";
 import StrainTable from "../StrainTable/StrainTable";
 import ProjectBar from "../ProjectBar/ProjectBar";
 import { useStrainSerial } from "../../hooks/useStrainSerial";
@@ -28,11 +28,9 @@ const dis = (d: boolean): CSSProperties | undefined =>
 
 export default function H5kTTab(_props: Props) {
   const [factorTexts, setFactorTexts] = useState(["0", "0", "0"]);
-  const [showRaw, setShowRaw] = useState(false);
   const [enabledChannels, setEnabledChannels] = useState([false, false, false]);
   // HX3 đo biến dạng co: mặc định KHÔNG đảo dấu để đồ thị đi lên mà không cần bật "Đảo trục Y".
   const [inversions, setInversions] = useState([true, true, false]);
-  const [flipY, setFlipY] = useState(false); // lật chiều trục Y của đồ thị
   const [lengthCalibrations, setLengthCalibrations] = useState(loadLengthCalibrations);
   const [lengthStorageError, setLengthStorageError] = useState('');
   const [specimen, setSpecimen] = useState<SpecimenInfo | null>(null);
@@ -125,8 +123,8 @@ export default function H5kTTab(_props: Props) {
             </div>
           </div>
           <div className="h5kt-graph-content">
-            <StrainChart seriesRef={seriesRef} tick={tick} live={recording} flipY={flipY}
-              channelCount={channelCount} showRaw={showRaw} enabledChannels={enabledChannels} />
+            <StressStrainChart seriesRef={seriesRef} tick={tick} live={recording} ports={specimen?.ports}
+              channelCount={channelCount} enabledChannels={enabledChannels} />
           </div>
         </section>
 
@@ -244,19 +242,6 @@ export default function H5kTTab(_props: Props) {
                 <span className="h5kt-channel-label" style={{ color: CHANNEL_COLORS[index] }}>{`HX${index + 1}`}</span>
               </label>
             ))}
-            {channelCount === 3 && <>
-              <label style={{ display: "flex", alignItems: "center", gap: 4, fontSize: 12 }}>
-                <input type="checkbox" checked={showRaw} onChange={(e) => setShowRaw(e.target.checked)} />
-                Hiện Δ raw
-              </label>
-            </>}
-            <label
-              style={{ display: "flex", alignItems: "center", gap: 4, fontSize: 12 }}
-              title="Lật chiều trục Y của đồ thị. Không đổi dữ liệu. Đừng bật cùng Đảo dấu dữ liệu."
-            >
-              <input type="checkbox" checked={flipY} onChange={(e) => setFlipY(e.target.checked)} />
-              Đảo trục Y
-            </label>
             <button
               disabled={!connected || recording}
               style={dis(!connected || recording)}
